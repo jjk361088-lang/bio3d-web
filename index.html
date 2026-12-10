@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script>(function(){
+  const base = new URL('./', document.baseURI);
+  function localUrl(value) {
+    const input = value instanceof Request ? value.url : String(value);
+    const parsed = new URL(input, document.baseURI);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return input;
+    if (parsed.origin === location.origin) return parsed.href;
+    if (parsed.hostname === 'app.nobook.com' && parsed.pathname === '/console-v6/v1/resource3d/index') {
+      const mapped = new URL('api/resource3d/index.json', base);
+      mapped.search = parsed.search;
+      return mapped.href;
+    }
+    if (parsed.hostname === 'app-res.nobook.com' && parsed.pathname.startsWith('/nb-auth/bio-player/')) {
+      return new URL(parsed.pathname.slice('/nb-auth/bio-player/'.length) + parsed.search, base).href;
+    }
+    return new URL('_external/' + parsed.hostname + parsed.pathname + parsed.search, base).href;
+  }
+  window.__nobookLocalUrl = localUrl;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    const mapped = localUrl(input);
+    return input instanceof Request ? nativeFetch(new Request(mapped, input), init) : nativeFetch(mapped, init);
+  };
+  const nativeOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...args) {
+    return nativeOpen.call(this, method, localUrl(url), ...args);
+  };
+})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="./favicon.ico" />
+  <title>3D Interactive Viewer</title>
+  <style>
+    body,
+    html,
+    #root {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #111;
+      user-select: none;
+    }
+
+    /* Custom scrollbar for better UI/UX */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+  <script type="module" crossorigin src="./index-N53ynlxl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DtIppOX0.css">
+  <script src="./config/nb-config.js?t=1793877902039"></script>
+  <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
+  <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <!-- Inline globalThis polyfill to ensure it's available before any module code executes -->
+  <script>
+    if (typeof globalThis === 'undefined') {
+      if (typeof window !== 'undefined') {
+        window.globalThis = window;
+      } else if (typeof self !== 'undefined') {
+        self.globalThis = self;
+      } else if (typeof global !== 'undefined') {
+        global.globalThis = global;
+      }
+    }
+  </script>
+  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+  <script nomodule crossorigin id="vite-legacy-polyfill" src="./polyfills-legacy-o6XC8L-N.js"></script>
+  <script nomodule crossorigin id="vite-legacy-entry" data-src="./index-legacy-DWK_RLls.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+</body>
+
+</html>

@@ -20,10 +20,21 @@
     return new URL('_external/' + parsed.hostname + parsed.pathname + parsed.search, base).href;
   }
   window.__nobookLocalUrl = localUrl;
-  const nativeFetch = window.fetch.bind(window);
+  // This hosted snapshot includes a local scene configuration. The original
+  // viewer expects a hosted project UUID, so provide one for the default URL.
+  const query = new URLSearchParams(window.location.search);
+  if (!query.has('uuid')) query.set('uuid', 'github-pages-demo');
+  const sceneUrl = new URL('api/resource3d/index.json', base);
+  sceneUrl.search = query.toString();
+  const originalFetch = window.fetch.bind(window);
   window.fetch = function(input, init) {
+    const inputUrl = input instanceof Request ? input.url : String(input);
+    const requested = new URL(inputUrl, document.baseURI);
+    if (requested.origin === location.origin && requested.pathname.endsWith('/v1/resource3d/index')) {
+      return originalFetch(sceneUrl.href, init);
+    }
     const mapped = localUrl(input);
-    return input instanceof Request ? nativeFetch(new Request(mapped, input), init) : nativeFetch(mapped, init);
+    return input instanceof Request ? originalFetch(new Request(mapped, input), init) : originalFetch(mapped, init);
   };
   const nativeOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function(method, url, ...args) {

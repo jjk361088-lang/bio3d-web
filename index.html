@@ -31,7 +31,14 @@
     const inputUrl = input instanceof Request ? input.url : String(input);
     const requested = new URL(inputUrl, document.baseURI);
     if (requested.pathname.endsWith('/v1/resource3d/index')) {
-      return originalFetch(sceneUrl.href, init);
+      return originalFetch(sceneUrl.href, init).then(function(response) {
+        return response.json().then(function(envelope) {
+          return new Response(JSON.stringify({ code: envelope.code, message: envelope.message, data: envelope.data }), {
+            status: response.status,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        });
+      });
     }
     const mapped = localUrl(input);
     return input instanceof Request ? originalFetch(new Request(mapped, input), init) : originalFetch(mapped, init);

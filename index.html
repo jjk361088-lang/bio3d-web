@@ -30,7 +30,7 @@
   window.fetch = function(input, init) {
     const inputUrl = input instanceof Request ? input.url : String(input);
     const requested = new URL(inputUrl, document.baseURI);
-    if (requested.origin === location.origin && requested.pathname.endsWith('/v1/resource3d/index')) {
+    if (requested.pathname.endsWith('/v1/resource3d/index')) {
       return originalFetch(sceneUrl.href, init);
     }
     const mapped = localUrl(input);
